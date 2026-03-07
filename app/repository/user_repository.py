@@ -1,4 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import update
+
 from app.database.models.users import User
 from app.database.models.wallets import Wallet
 
@@ -21,8 +23,6 @@ class UserRepository:
             user_name: str,
             first_name: str,
             last_name: str,
-            public_key: str,
-            full_key: str
     ):
         new_user = User(
             tg_id=user_tg_id,
@@ -31,13 +31,22 @@ class UserRepository:
             last_name=last_name
         )
 
-        new_wallet = Wallet(
-            private_full_key=full_key,
-            public_key=public_key
-        )
-
-        new_user.wallets.append(new_wallet)
 
         session.add(new_user)
         await session.commit()
         return new_user
+
+    @staticmethod
+    async def update_active_wallet(
+            session: AsyncSession,
+            user_id: int,
+            active_wallet: str
+    ):
+        stmt = (
+            update(User)
+            .where(User.id == user_id)
+            .values(active_wallet=active_wallet)
+            .execution_options(synchronize_session="fetch")
+        )
+        await session.execute(stmt)
+        await session.commit()

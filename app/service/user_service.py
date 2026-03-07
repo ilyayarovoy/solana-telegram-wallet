@@ -20,18 +20,12 @@ class UserService:
         if user:
             return
 
-
-        public_key,full_key = await SolanaService.generate_wallet()
-
-
         return await UserRepository.create_new_user(
             session=session,
             user_tg_id=user_tg_id,
             user_name=user_name,
             first_name=first_name,
             last_name=last_name,
-            public_key=public_key,
-            full_key=full_key
         )
 
 

@@ -11,5 +11,6 @@ class User(Base):
     username: Mapped[str] = mapped_column(String, nullable=False)
     first_name: Mapped[str] = mapped_column(nullable=True)
     last_name: Mapped[str] = mapped_column(nullable=True)
+    active_wallet: Mapped[str] = mapped_column(String(44), nullable=True)
 
     wallets: Mapped[list["Wallet"]] = relationship("Wallet", back_populates="user", cascade="all, delete-orphan")
